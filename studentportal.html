@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Portal Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy: #0f172a;
+            --navy-mid: #1e293b;
+            --blue: #3b82f6;
+            --blue-light: #60a5fa;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --slate: #334155;
+            --border: rgba(255,255,255,0.08);
+            --text-muted: #64748b;
+            --radius: 14px;
+        }
+
+        html { height: 100%; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--navy);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* ── Header ── */
+        header {
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .logo span { color: var(--blue-light); }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 6px 16px 6px 8px;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            background: var(--blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .user-details { line-height: 1.2; }
+        .user-name { font-size: 0.82rem; font-weight: 500; color: #e2e8f0; }
+        .user-room { font-size: 0.72rem; color: var(--text-muted); }
+
+        .logout-btn {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.2);
+            color: #fca5a5;
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .logout-btn:hover { background: rgba(239,68,68,0.2); }
+
+        /* ── Main layout ── */
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .page-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .page-sub {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-bottom: 28px;
+        }
+
+        /* ── Stats ── */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+        }
+
+        .stat-card.total::before   { background: var(--blue); }
+        .stat-card.pending::before { background: var(--amber); }
+        .stat-card.progress::before{ background: #8b5cf6; }
+        .stat-card.resolved::before{ background: var(--emerald); }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+        }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* ── Submit form ── */
+        .submit-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            margin-bottom: 28px;
+        }
+
+        .submit-section h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.75rem; color: var(--text-muted); }
+
+        .form-input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+        .form-input::placeholder { color: #475569; }
+        .form-input:focus { border-color: rgba(59,130,246,0.5); }
+
+        select.form-input { cursor: pointer; }
+
+        .submit-btn {
+            padding: 11px 22px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.15s;
+            align-self: end;
+        }
+        .submit-btn:hover { background: #2563eb; transform: translateY(-1px); }
+
+        /* ── Complaints list ── */
+        .list-section h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        .tab:hover, .tab.active {
+            background: rgba(59,130,246,0.15);
+            border-color: rgba(59,130,246,0.3);
+            color: var(--blue-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .empty-state .emoji { font-size: 2rem; margin-bottom: 10px; }
+
+        .complaint-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            transition: border-color 0.2s;
+            animation: slideIn 0.3s ease;
+        }
+        .complaint-item:hover { border-color: rgba(255,255,255,0.15); }
+
+        .complaint-left { flex: 1; min-width: 0; }
+
+        .complaint-title {
+            font-weight: 500;
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .complaint-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge.priority-high   { background: rgba(239,68,68,0.15);  color: #fca5a5; }
+        .badge.priority-medium { background: rgba(245,158,11,0.15); color: #fcd34d; }
+        .badge.priority-low    { background: rgba(100,116,139,0.15);color: #94a3b8; }
+
+        .badge.status-pending     { background: rgba(245,158,11,0.15); color: #fcd34d; }
+        .badge.status-in-progress { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+        .badge.status-resolved    { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+
+        .complaint-date { font-size: 0.75rem; color: var(--text-muted); }
+
+        .complaint-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: #94a3b8;
+            transition: all 0.2s;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
+
+        .action-btn.resolve {
+            border-color: rgba(16,185,129,0.3);
+            color: #6ee7b7;
+        }
+        .action-btn.resolve:hover { background: rgba(16,185,129,0.1); }
+
+        .action-btn.remove {
+            border-color: rgba(239,68,68,0.3);
+            color: #fca5a5;
+        }
+        .action-btn.remove:hover { background: rgba(239,68,68,0.1); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-8px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 680px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .form-row { grid-template-columns: 1fr; }
+            header { padding: 0 16px; }
+            main { padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="logo">Hostel<span>Portal</span></div>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="avatar" id="userAvatar">?</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">Loading...</div>
+                    <div class="user-room" id="userRoom">Room —</div>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Sign Out</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-title">My Dashboard</div>
+        <div class="page-sub">Track, submit, and manage your hostel complaints</div>
+
+        <div class="stats">
+            <div class="stat-card total">
+                <div class="stat-label">Total</div>
+                <div class="stat-num" id="total-count">0</div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-label">Pending</div>
+                <div class="stat-num" id="pending-count">0</div>
+            </div>
+            <div class="stat-card progress">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-num" id="progress-count">0</div>
+            </div>
+            <div class="stat-card resolved">
+                <div class="stat-label">Resolved</div>
+                <div class="stat-num" id="resolved-count">0</div>
+            </div>
+        </div>
+
+        <div class="submit-section">
+            <h3>Submit a Complaint</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="complaint-title">Issue Description</label>
+                    <input class="form-input" type="text" id="complaint-title" placeholder="e.g. Broken AC in room, Leaking pipe...">
+                </div>
+                <div class="form-group">
+                    <label for="complaint-priority">Priority</label>
+                    <select class="form-input" id="complaint-priority">
+                        <option value="high">🔴 High</option>
+                        <option value="medium" selected>🟡 Medium</option>
+                        <option value="low">⚪ Low</option>
+                    </select>
+                </div>
+                <button class="submit-btn" onclick="addComplaint()">Submit →</button>
+            </div>
+        </div>
+
+        <div class="list-section">
+            <h3>Recent Complaints</h3>
+            <div class="filter-tabs">
+                <button class="tab active" onclick="setFilter('all', this)">All</button>
+                <button class="tab" onclick="setFilter('pending', this)">Pending</button>
+                <button class="tab" onclick="setFilter('in-progress', this)">In Progress</button>
+                <button class="tab" onclick="setFilter('resolved', this)">Resolved</button>
+            </div>
+            <div id="complaints-container"></div>
+        </div>
+    </main>
+
+    <script>
+        // ── FIX: Auth guard — redirect if not logged in
+        const authUser = JSON.parse(sessionStorage.getItem('authUser'));
+        if (!authUser) {
+            window.location.href = 'studentlogin.html';
+        }
+
+        // ── FIX: Populate user info via JS, not broken template literals in HTML
+        document.getElementById('userName').textContent  = authUser.name;
+        document.getElementById('userRoom').textContent  = 'Room ' + (authUser.room || 'N/A');
+        document.getElementById('userAvatar').textContent = authUser.name.charAt(0).toUpperCase();
+
+        // ── State
+        const STORAGE_KEY = 'complaints_' + authUser.email;
+        let complaints = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let activeFilter = 'all';
+
+        function saveComplaints() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(complaints));
+        }
+
+        // ── FIX: Real stats — each category counts correctly
+        function updateStats() {
+            const total    = complaints.length;
+            const pending  = complaints.filter(c => c.status === 'pending').length;
+            const progress = complaints.filter(c => c.status === 'in-progress').length;
+            const resolved = complaints.filter(c => c.status === 'resolved').length;
+
+            document.getElementById('total-count').textContent    = total;
+            document.getElementById('pending-count').textContent  = pending;
+            document.getElementById('progress-count').textContent = progress;
+            document.getElementById('resolved-count').textContent = resolved;
+        }
+
+        function formatDate(ts) {
+            return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function renderComplaints() {
+            const container = document.getElementById('complaints-container');
+            const filtered  = activeFilter === 'all'
+                ? complaints
+                : complaints.filter(c => c.status === activeFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="emoji">📭</div>
+                        ${activeFilter === 'all' ? 'No complaints submitted yet.' : 'No complaints in this category.'}
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((c) => {
+                const realIndex = complaints.indexOf(c);
+                const canResolve = c.status !== 'resolved';
+                return `
+                <div class="complaint-item">
+                    <div class="complaint-left">
+                        <div class="complaint-title">${escapeHtml(c.title)}</div>
+                        <div class="complaint-meta">
+                            <span class="badge priority-${c.priority}">${c.priority.charAt(0).toUpperCase() + c.priority.slice(1)} Priority</span>
+                            <span class="badge status-${c.status}">${formatStatus(c.status)}</span>
+                            <span class="complaint-date">${formatDate(c.date)}</span>
+                        </div>
+                    </div>
+                    <div class="complaint-actions">
+                        ${canResolve ? `<button class="action-btn resolve" onclick="markResolved(${realIndex})">✓ Resolve</button>` : ''}
+                        <button class="action-btn remove" onclick="removeComplaint(${realIndex})">Remove</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function formatStatus(s) {
+            return s === 'in-progress' ? 'In Progress'
+                 : s === 'resolved'   ? '✓ Resolved'
+                 : 'Pending';
+        }
+
+        function escapeHtml(str) {
+            const d = document.createElement('div');
+            d.appendChild(document.createTextNode(str));
+            return d.innerHTML;
+        }
+
+        function addComplaint() {
+            const input    = document.getElementById('complaint-title');
+            const priority = document.getElementById('complaint-priority').value;
+            const title    = input.value.trim();
+
+            if (!title) {
+                input.focus();
+                input.style.borderColor = 'rgba(239,68,68,0.5)';
+                setTimeout(() => input.style.borderColor = '', 1500);
+                return;
+            }
+
+            complaints.unshift({
+                id:       Date.now(),
+                title,
+                priority,
+                status:   'pending',
+                date:     Date.now()
+            });
+
+            input.value = '';
+            saveComplaints();
+            renderComplaints();
+            updateStats();
+        }
+
+        function markResolved(index) {
+            if (complaints[index]) {
+                complaints[index].status = 'resolved';
+                saveComplaints();
+                renderComplaints();
+                updateStats();
+            }
+        }
+
+        function removeComplaint(index) {
+            complaints.splice(index, 1);
+            saveComplaints();
+            renderComplaints();
+            updateStats();
+        }
+
+        function setFilter(filter, btn) {
+            activeFilter = filter;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderComplaints();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('authUser');
+            window.location.href = 'index.html';
+        }
+
+        // ── Allow Enter key to submit
+        document.getElementById('complaint-title').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addComplaint();
+        });
+
+        // ── Init
+        renderComplaints();
+        updateStats();
+    </script>
+</body>
+</html>
